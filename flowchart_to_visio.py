@@ -3820,7 +3820,7 @@ OLLAMA_JSON_SCHEMA = {
 def analyze_with_vlm(
     image_path: str,
     provider: str = "ollama",
-    model: str = "qwen3-vl:2b",
+    model: str = "moondream:latest",
     api_key: str = "",
     extract_icons: bool = True,
     debug_out_path: Optional[str] = None,
@@ -3838,7 +3838,7 @@ def analyze_with_vlm(
 
     prov = (provider or "ollama").strip().lower()
     if prov == "ollama":
-        oll_model = model.strip() or "qwen3-vl:2b"
+        oll_model = model.strip() or "moondream:latest"
         emit = log_fn if log_fn is not None else print
         ih, iw = img.shape[:2]
 
@@ -3888,9 +3888,14 @@ def analyze_with_vlm(
         )
 
         def _call_ollama_stream(use_schema: bool) -> str:
+            prompt_text = (
+                f"{compact_prompt} /no_think"
+                if "qwen3" in oll_model.lower()
+                else compact_prompt
+            )
             body = {
                 "model": oll_model,
-                "prompt": compact_prompt,
+                "prompt": prompt_text,
                 "images": [b64_ollama],
                 "stream": True,
                 "think": False,
@@ -5274,7 +5279,7 @@ def convert_path(
     input_path: str,
     output_dir: Optional[str] = None,
     use_ollama: bool = False,
-    ollama_model: str = "qwen3-vl:2b",
+    ollama_model: str = "moondream:latest",
     extract_icons: bool = False,
     save_debug: bool = True,
     mode: str = "auto",
@@ -5386,7 +5391,7 @@ def launch_gui():
     debug_var = tk.BooleanVar(value=True)
     mode_var = tk.StringVar(value="auto")
     engine_var = tk.StringVar(value="auto")
-    model_var = tk.StringVar(value="qwen3-vl:2b")
+    model_var = tk.StringVar(value="moondream:latest")
     apikey_var = tk.StringVar(value="")
 
     def pick_file():
@@ -5523,7 +5528,7 @@ def main():
     )
     parser.add_argument("--api-key", default="", help="Optional API key for gemini/openai engines")
     parser.add_argument("--ollama", action="store_true", help="Use local Ollama vision model instead of OpenCV")
-    parser.add_argument("--model", default="qwen3-vl:2b", help="VLM model name (default: qwen3-vl:2b)")
+    parser.add_argument("--model", default="moondream:latest", help="VLM model name (default: moondream:latest)")
     parser.add_argument(
         "--ollama-max-dim",
         type=int,
